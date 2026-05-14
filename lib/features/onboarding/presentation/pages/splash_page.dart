@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../shared/services/navigation_service.dart';
+import '../../../../shared/services/app_globals.dart';
 
 class SplashPage extends HookWidget {
   const SplashPage({super.key});
@@ -16,28 +17,32 @@ class SplashPage extends HookWidget {
 
     useEffect(() {
       int index = 0;
-      final timer = Timer.periodic(const Duration(milliseconds: 80), (timer) {
+      final timer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
         if (index < fullText.length) {
           displayText.value = fullText.substring(0, index + 1);
           index++;
         } else {
           timer.cancel();
-          // Navigate when done
+
           Future.delayed(const Duration(milliseconds: 1000), () {
-            sl<NavigationService>().pushReplacementNamed(AppRoute.onboarding);
+            final globals = sl<AppGlobals>();
+            if (globals.isAuthenticated) {
+              sl<NavigationService>().pushReplacementNamed(AppRoute.productList);
+            } else {
+              sl<NavigationService>().pushReplacementNamed(AppRoute.onboarding);
+            }
           });
         }
       });
-      return timer.cancel; // Cleanup on dispose
+      return timer.cancel;
     }, []);
 
     return Scaffold(
       backgroundColor: AppColors.primary,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            TweenAnimationBuilder<double>(
+      body: Stack(
+        children: [
+          Center(
+            child: TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: 0.0, end: 1.0),
               duration: const Duration(milliseconds: 1000),
               curve: Curves.easeOut,
@@ -59,19 +64,25 @@ class SplashPage extends HookWidget {
                 ),
               ),
             ),
-            SizedBox(height: 12.h),
-            SizedBox(
-              height: 20.h, // Fixed height to prevent layout shifts
-              child: Text(
-                displayText.value,
-                style: Inter.w4.copyWith(
-                  fontSize: 14.spMin,
-                  color: AppColors.white.withOpacity(0.8),
+          ),
+          Positioned(
+            bottom: 60.h,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: SizedBox(
+                height: 20.h,
+                child: Text(
+                  displayText.value,
+                  style: Inter.w4.copyWith(
+                    fontSize: 14.spMin,
+                    color: AppColors.white.withOpacity(0.8),
+                  ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

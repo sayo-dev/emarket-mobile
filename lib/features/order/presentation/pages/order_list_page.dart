@@ -1,46 +1,165 @@
+import 'package:emarket/core/widgets/app_refresher.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/utils/snackbar_utils.dart';
+import '../../../../shared/services/app_globals.dart';
+import '../bloc/order_bloc.dart';
+import '../../data/models/order_models.dart';
+import '../../../../core/widgets/custom_button.dart';
 
 class OrderListPage extends HookWidget {
   const OrderListPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = useValueListenable(sl<ValueNotifier<ThemeMode>>());
+    final themeMode = useValueListenable(sl<AppGlobals>().themeMode);
     final isDark = themeMode == ThemeMode.dark;
 
     final textColor = isDark ? AppColors.white : AppColors.accent;
     final cardBgColor = isDark ? AppColors.darkSurface : AppColors.white;
 
+    final bloc = context.read<OrderBloc>();
+
+    var orders = useState(<OrderResponse>[]);
+
+    useEffect(() {
+      bloc.add(OrdersRequested());
+      return null;
+    }, const []);
+
     return Scaffold(
-      // backgroundColor removed to use theme default
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        forceMaterialTransparency: true,
         elevation: 0,
-        leading: IconButton(
-          icon: FaIcon(FontAwesomeIcons.arrowLeft, color: textColor),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: Navigator.canPop(context)
+            ? IconButton(
+                icon: Icon(Icons.arrow_back, color: textColor),
+                onPressed: () => Navigator.pop(context),
+              )
+            : null,
         title: Text(
           'My Orders',
           style: Inter.w7.copyWith(fontSize: 20.spMin, color: textColor),
         ),
       ),
-      body: ListView.builder(
-        padding: EdgeInsets.all(16.w),
-        itemCount: 3, // Dummy count
-        itemBuilder: (context, index) {
-          return _buildOrderItem(isDark, textColor, cardBgColor);
+      body: AppRefresher(
+        onRefresh: () async {
+          bloc.add(OrdersRequested());
+          await Future.delayed(const Duration(milliseconds: 500));
         },
+        child: BlocConsumer<OrderBloc, OrderState>(
+          listener: (context, state) {
+            if (state is OrderError) {
+              AppSnackbar.error(state.message);
+            }
+          },
+          builder: (context, state) {
+            if (state is OrderLoading && orders.value.isEmpty) {
+              return Skeletonizer(
+                child: ListView.builder(
+                  padding: EdgeInsets.all(16.w),
+                  itemCount: 5,
+                  itemBuilder: (context, index) {
+                    return _buildOrderItem(
+                      context,
+                      const OrderResponse(
+                        id: 12345,
+                        customerEmail: 'loading@example.com',
+                        status: 'PROCESSING',
+                        subtotal: 99.99,
+                        platformCommission: 10.0,
+                        vendorEarnings: 89.99,
+                        shippingFee: 5.0,
+                        total: 104.99,
+                        items: [],
+                      ),
+                      isDark,
+                      textColor,
+                      cardBgColor,
+                    );
+                  },
+                ),
+              );
+            }
+
+            if (state is OrderError) {
+              return _buildEmptyState();
+            }
+
+            if (state is OrderLoaded) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                orders.value = state.orders;
+              });
+
+              if (orders.value.isEmpty) {
+                return _buildEmptyState();
+              }
+
+              return ListView.builder(
+                padding: EdgeInsets.all(16.w),
+                itemCount: orders.value.length,
+                itemBuilder: (context, index) {
+                  final order = orders.value[index];
+                  return _buildOrderItem(
+                    context,
+                    order,
+                    isDark,
+                    textColor,
+                    cardBgColor,
+                  );
+                },
+              );
+            }
+
+            return const SizedBox.shrink();
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildOrderItem(bool isDark, Color textColor, Color cardBgColor) {
+  Widget _buildEmptyState() {
+    return SingleChildScrollView(
+      physics: AlwaysScrollableScrollPhysics(),
+      child: Container(
+        height: 500.h,
+        alignment: Alignment.center,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            FaIcon(
+              FontAwesomeIcons.receipt,
+              size: 64.r,
+              color: AppColors.textSecondary,
+            ),
+            SizedBox(height: 16.h),
+            Text(
+              'No orders found',
+              style: Inter.w5.copyWith(
+                fontSize: 16.spMin,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOrderItem(
+    BuildContext context,
+    OrderResponse order,
+    bool isDark,
+    Color textColor,
+    Color cardBgColor,
+  ) {
     return Container(
       margin: EdgeInsets.only(bottom: 16.h),
       decoration: BoxDecoration(
@@ -48,7 +167,9 @@ class OrderListPage extends HookWidget {
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: isDark ? Colors.transparent : AppColors.accent.withOpacity(0.03),
+            color: isDark
+                ? Colors.transparent
+                : AppColors.accent.withOpacity(0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -62,7 +183,7 @@ class OrderListPage extends HookWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Order #12345',
+                'Order #${order.id}',
                 style: Inter.w6.copyWith(fontSize: 14.spMin, color: textColor),
               ),
               Container(
@@ -72,29 +193,43 @@ class OrderListPage extends HookWidget {
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Text(
-                  'Processing',
-                  style: Inter.w6.copyWith(fontSize: 12.spMin, color: AppColors.primary),
+                  order.status,
+                  style: Inter.w6.copyWith(
+                    fontSize: 12.spMin,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
             ],
           ),
           SizedBox(height: 12.h),
           Text(
-            '2 Items • \$199.98',
-            style: Inter.w5.copyWith(fontSize: 14.spMin, color: textColor.withOpacity(0.6)),
+            '${order.items.length} Items • ₦${order.total.toStringAsFixed(2)}',
+            style: Inter.w5.copyWith(
+              fontSize: 14.spMin,
+              color: textColor.withOpacity(0.6),
+            ),
           ),
           SizedBox(height: 16.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'May 14, 2026',
-                style: Inter.w4.copyWith(fontSize: 12.spMin, color: textColor.withOpacity(0.4)),
+                'Status: ${order.status}',
+                style: Inter.w4.copyWith(
+                  fontSize: 12.spMin,
+                  color: textColor.withOpacity(0.4),
+                ),
               ),
-              Text(
-                'View Details',
-                style: Inter.w6.copyWith(fontSize: 14.spMin, color: AppColors.primary),
-              ),
+              if (order.status == 'PENDING')
+                CustomButton(
+                  text: 'Pay',
+                  onPressed: () {
+                    context.read<OrderBloc>().add(OrderPayRequested(order.id));
+                  },
+                  width: 80.w,
+                  height: 32.h,
+                ),
             ],
           ),
         ],

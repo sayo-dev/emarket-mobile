@@ -7,6 +7,13 @@ import '../../../../core/di/injection.dart';
 import '../../../../shared/services/navigation_service.dart';
 import '../../../../core/widgets/custom_text_field.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../../shared/services/app_globals.dart';
+import 'package:dartz/dartz.dart' as dartz;
+import '../../../../shared/services/loading_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../bloc/auth_bloc.dart';
+import '../../../../core/utils/snackbar_utils.dart';
+import '../../data/models/login_request.dart';
 
 class LoginPage extends HookWidget {
   const LoginPage({super.key});
@@ -15,14 +22,31 @@ class LoginPage extends HookWidget {
   Widget build(BuildContext context) {
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
-    final themeMode = useValueListenable(sl<ValueNotifier<ThemeMode>>());
+    final themeMode = useValueListenable(sl<AppGlobals>().themeMode);
     final isDark = themeMode == ThemeMode.dark;
+    final load = sl<LoadingService>();
+    final nav = sl<NavigationService>();
 
     final textColor = isDark ? AppColors.white : AppColors.accent;
 
-    return Scaffold(
-      // backgroundColor removed to use theme default
-      body: SafeArea(
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthLoading) {
+          load.show();
+        } else {
+          load.hide();
+        }
+
+        if (state is AuthAuthenticated) {
+          nav.pushReplacementNamed(AppRoute.productList);
+        }
+
+        if (state is AuthError) {
+          AppSnackbar.error(state.message);
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
@@ -65,7 +89,14 @@ class LoginPage extends HookWidget {
               CustomButton(
                 text: 'Sign In',
                 onPressed: () {
-                  sl<NavigationService>().pushReplacementNamed(AppRoute.productList);
+                  context.read<AuthBloc>().add(
+                    AuthLoginRequested(
+                      LoginRequest(
+                        email: emailController.text,
+                        password: passwordController.text,
+                      ),
+                    ),
+                  );
                 },
               ),
               SizedBox(height: 20.h),
@@ -76,9 +107,14 @@ class LoginPage extends HookWidget {
                     "Don't have an account? ",
                     style: Inter.w4.copyWith(fontSize: 14.spMin, color: textColor),
                   ),
-                  Text(
-                    'Sign Up',
-                    style: Inter.w6.copyWith(fontSize: 14.spMin, color: AppColors.primary),
+                  GestureDetector(
+                    onTap: () {
+                      sl<NavigationService>().pushNamed(AppRoute.register);
+                    },
+                    child: Text(
+                      'Sign Up',
+                      style: Inter.w6.copyWith(fontSize: 14.spMin, color: AppColors.primary),
+                    ),
                   ),
                 ],
               ),
@@ -86,6 +122,7 @@ class LoginPage extends HookWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

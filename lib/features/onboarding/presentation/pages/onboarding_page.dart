@@ -124,21 +124,81 @@ class OnboardingPage extends HookWidget {
             SizedBox(height: 40.h),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 40.w),
-              child: CustomButton(
-                text: currentPage.value == onboardingData.length - 1 ? 'Get Started' : 'Next',
-                onPressed: () {
-                  if (currentPage.value == onboardingData.length - 1) {
-                    navigateToLogin();
-                  } else {
-                    pageController.nextPage(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.ease,
-                    );
-                  }
-                },
-              ),
+              child: currentPage.value == onboardingData.length - 1
+                  ? Column(
+                      children: [
+                        CustomButton(
+                          text: 'Login',
+                          onPressed: () {
+                            sl<NavigationService>().pushReplacementNamed(AppRoute.login);
+                          },
+                        ),
+                        SizedBox(height: 12.h),
+                        CustomButton(
+                          text: 'Register',
+                          backgroundColor: Colors.transparent,
+                          textColor: AppColors.primary,
+                          border: BorderSide(color: AppColors.primary, width: 2.w),
+                          onPressed: () {
+                            _showRegisterBottomSheet(context);
+                          },
+                        ),
+                      ],
+                    )
+                  : CustomButton(
+                      text: 'Next',
+                      onPressed: () {
+                        pageController.nextPage(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.ease,
+                        );
+                      },
+                    ),
             ),
             SizedBox(height: 40.h),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showRegisterBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
+      builder: (context) => Container(
+        padding: EdgeInsets.all(24.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Register as',
+              style: Inter.w7.copyWith(fontSize: 18.spMin, color: AppColors.accent),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 24.h),
+            CustomButton(
+              text: 'Join as Customer',
+              onPressed: () {
+                Navigator.pop(context);
+                sl<NavigationService>().pushReplacementNamed(AppRoute.register, arguments: {'role': 'customer'});
+              },
+            ),
+            SizedBox(height: 12.h),
+            CustomButton(
+              text: 'Join as Vendor',
+              backgroundColor: Colors.transparent,
+              textColor: AppColors.primary,
+              border: BorderSide(color: AppColors.primary, width: 2.w),
+              onPressed: () {
+                Navigator.pop(context);
+                sl<NavigationService>().pushReplacementNamed(AppRoute.register, arguments: {'role': 'vendor'});
+              },
+            ),
+            SizedBox(height: 12.h),
           ],
         ),
       ),

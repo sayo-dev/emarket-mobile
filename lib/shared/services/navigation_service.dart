@@ -1,32 +1,54 @@
 import 'package:flutter/material.dart';
+import 'package:injectable/injectable.dart';
 import '../../../features/onboarding/presentation/pages/splash_page.dart';
 import '../../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../../features/auth/presentation/pages/login_page.dart';
+import '../../../features/auth/presentation/pages/register_page.dart';
 import '../../../features/product/presentation/pages/product_list_page.dart';
 import '../../../features/product/presentation/pages/product_detail_page.dart';
 import '../../../features/cart/presentation/pages/cart_page.dart';
 import '../../../features/order/presentation/pages/order_list_page.dart';
 import '../../../features/profile/presentation/pages/profile_page.dart';
+import '../../../features/admin/presentation/pages/admin_page.dart';
+import '../../../features/vendor/presentation/pages/vendor_page.dart';
+import '../../../features/vendor/presentation/pages/vendor_products_page.dart';
+import '../../../features/vendor/presentation/pages/vendor_orders_page.dart';
+import '../../../features/vendor/presentation/pages/add_product_page.dart';
+import '../../../features/vendor/presentation/pages/vendor_settings_page.dart';
 
 class AppRoute {
   static const String splash = '/';
   static const String onboarding = '/onboarding';
   static const String login = '/login';
+  static const String register = '/register';
   static const String productList = '/product-list';
   static const String productDetail = '/product-detail';
   static const String cart = '/cart';
   static const String orders = '/orders';
   static const String profile = '/profile';
+  static const String admin = '/admin';
+  static const String vendor = '/vendor';
+  static const String vendorProducts = '/vendor-products';
+  static const String vendorOrders = '/vendor-orders';
+  static const String addProduct = '/add-product';
+  static const String vendorSettings = '/vendor-settings';
 
   static final Map<String, WidgetBuilder> routes = {
     splash: (context) => const SplashPage(),
     onboarding: (context) => const OnboardingPage(),
     login: (context) => const LoginPage(),
+    register: (context) => const RegisterPage(),
     productList: (context) => const ProductListPage(),
     productDetail: (context) => const ProductDetailPage(),
     cart: (context) => const CartPage(),
     orders: (context) => const OrderListPage(),
     profile: (context) => const ProfilePage(),
+    admin: (context) => const AdminPage(),
+    vendor: (context) => const VendorPage(),
+    vendorProducts: (context) => const VendorProductsPage(),
+    vendorOrders: (context) => const VendorOrdersPage(),
+    addProduct: (context) => const AddProductPage(),
+    vendorSettings: (context) => const VendorSettingsPage(),
   };
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
@@ -63,6 +85,7 @@ class FadeRoute extends PageRouteBuilder {
       );
 }
 
+@lazySingleton
 class NavigationService {
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 

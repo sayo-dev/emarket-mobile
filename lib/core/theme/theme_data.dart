@@ -6,7 +6,9 @@ class AppThemeData {
       useMaterial3: true,
       primarySwatch: kMaterialColor,
       primaryColor: AppColors.primary,
-      scaffoldBackgroundColor: AppColors.secondary, // Off-White/Cream for backgrounds
+      scaffoldBackgroundColor:
+          AppColors.secondary, // Off-White/Cream for backgrounds
+      drawerTheme: const DrawerThemeData(backgroundColor: AppColors.secondary),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: AppColors.primary,
       ),
@@ -23,6 +25,9 @@ class AppThemeData {
       primarySwatch: kMaterialColor,
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: AppColors.darkBackground,
+      drawerTheme: const DrawerThemeData(
+        backgroundColor: AppColors.darkBackground,
+      ),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: AppColors.primary,
       ),

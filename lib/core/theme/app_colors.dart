@@ -10,10 +10,11 @@ class AppColors {
   static const white = Colors.white;
   static const black = Colors.black;
   static const transparent = Colors.transparent;
+  static const success = Color(0xFF4CAF50); // Vibrant green for success actions
 
   // Grey scale (fallback)
   static const grey50 = Color(0xffE8E8E8);
-  static const grey300 = Color(0xff9E9E9E);
+  static const textSecondary = Color(0xff9E9E9E); // Grey for secondary text
   static const grey700 = Color(0xff3B3B3B);
 
   // Dark Mode Colors

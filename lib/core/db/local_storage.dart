@@ -1,6 +1,8 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:injectable/injectable.dart';
 
+@lazySingleton
 class LocalStorage {
   final SharedPreferences _prefs;
   final FlutterSecureStorage _secure;

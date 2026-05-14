@@ -4,11 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../theme/theme.dart';
 import '../di/injection.dart';
+import '../../shared/services/app_globals.dart';
 
 class CustomTextField extends HookWidget {
   final String label;
   final String hintText;
-  final IconData icon;
+  final IconData? icon;
   final TextEditingController controller;
   final bool isPassword;
 
@@ -16,7 +17,7 @@ class CustomTextField extends HookWidget {
     super.key,
     required this.label,
     required this.hintText,
-    required this.icon,
+    this.icon,
     required this.controller,
     this.isPassword = false,
   });
@@ -24,7 +25,7 @@ class CustomTextField extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final isPasswordVisible = useState(false);
-    final themeMode = useValueListenable(sl<ValueNotifier<ThemeMode>>());
+    final themeMode = useValueListenable(sl<AppGlobals>().themeMode);
     final isDark = themeMode == ThemeMode.dark;
 
     final textColor = isDark ? AppColors.white : AppColors.accent;
@@ -51,10 +52,12 @@ class CustomTextField extends HookWidget {
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: Inter.w4.copyWith(fontSize: 14.spMin, color: textColor.withOpacity(0.4)),
-              prefixIcon: Padding(
-                padding: EdgeInsets.all(14.r),
-                child: FaIcon(icon, color: AppColors.primary, size: 18.r),
-              ),
+              prefixIcon: icon != null
+                  ? Padding(
+                      padding: EdgeInsets.all(14.r),
+                      child: FaIcon(icon!, color: AppColors.primary, size: 18.r),
+                    )
+                  : null,
               suffixIcon: isPassword
                   ? IconButton(
                       icon: FaIcon(
