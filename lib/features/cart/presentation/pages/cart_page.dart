@@ -56,7 +56,9 @@ class CartPage extends HookWidget {
         child: BlocConsumer<CartBloc, CartState>(
           listener: (context, state) {
             if (state is CartError) {
-              AppSnackbar.error(state.message);
+              if (state.message != 'No active cart found') {
+                AppSnackbar.error(state.message);
+              }
             }
           },
           builder: (context, state) {

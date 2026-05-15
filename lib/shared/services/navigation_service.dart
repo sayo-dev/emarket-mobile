@@ -4,6 +4,7 @@ import '../../../features/onboarding/presentation/pages/splash_page.dart';
 import '../../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../../features/auth/presentation/pages/login_page.dart';
 import '../../../features/auth/presentation/pages/register_page.dart';
+import '../../../features/auth/presentation/pages/verify_otp_page.dart';
 import '../../../features/product/presentation/pages/product_list_page.dart';
 import '../../../features/product/presentation/pages/product_detail_page.dart';
 import '../../../features/cart/presentation/pages/cart_page.dart';
@@ -21,6 +22,7 @@ class AppRoute {
   static const String onboarding = '/onboarding';
   static const String login = '/login';
   static const String register = '/register';
+  static const String verifyOtp = '/verify-otp';
   static const String productList = '/product-list';
   static const String productDetail = '/product-detail';
   static const String cart = '/cart';
@@ -38,6 +40,7 @@ class AppRoute {
     onboarding: (context) => const OnboardingPage(),
     login: (context) => const LoginPage(),
     register: (context) => const RegisterPage(),
+    verifyOtp: (context) => const VerifyOtpPage(),
     productList: (context) => const ProductListPage(),
     productDetail: (context) => const ProductDetailPage(),
     cart: (context) => const CartPage(),

@@ -19,11 +19,26 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     ProductListRequested event,
     Emitter<ProductState> emit,
   ) async {
-    emit(ProductLoading());
-    final result = await _repository.getProducts(page: event.page, size: event.size, vendorId: event.vendorId);
+    final currentState = state;
+    List<ProductResponse> currentProducts = [];
+    
+    if (event.page > 1 && currentState is ProductLoaded) {
+      currentProducts = currentState.products;
+    } else {
+      emit(ProductLoading());
+    }
+
+    final result = await _repository.getProducts(page: event.page, size: event.size, vendorId: event.vendorId, name: event.name);
+    
     result.fold(
       (error) => emit(ProductError(error)),
-      (products) => emit(ProductLoaded(products)),
+      (products) {
+        if (event.page > 1) {
+          emit(ProductLoaded(currentProducts + products));
+        } else {
+          emit(ProductLoaded(products));
+        }
+      },
     );
   }
 }

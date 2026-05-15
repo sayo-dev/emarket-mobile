@@ -15,6 +15,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     on<OrdersRequested>(_onOrdersRequested);
     on<OrderCancellationRequested>(_onOrderCancellationRequested);
     on<OrderPayRequested>(_onOrderPayRequested);
+    on<CreateReviewRequested>(_onCreateReviewRequested);
   }
 
   Future<void> _onOrdersRequested(
@@ -48,6 +49,20 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     result.fold(
       (error) => emit(OrderError(error)),
       (_) => add(OrdersRequested()),
+    );
+  }
+
+  Future<void> _onCreateReviewRequested(
+    CreateReviewRequested event,
+    Emitter<OrderState> emit,
+  ) async {
+    final result = await _repository.createReview(event.orderItemId, event.request);
+    result.fold(
+      (error) => emit(OrderError(error)),
+      (_) {
+        emit(const OrderReviewSuccess());
+        add(OrdersRequested());
+      },
     );
   }
 }

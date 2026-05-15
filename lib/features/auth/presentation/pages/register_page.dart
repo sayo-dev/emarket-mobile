@@ -30,7 +30,6 @@ class RegisterPage extends HookWidget {
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
 
-    // Vendor specific controllers
     final businessNameController = useTextEditingController();
     final phoneController = useTextEditingController();
 
@@ -49,8 +48,10 @@ class RegisterPage extends HookWidget {
         }
 
         if (state is AuthRegistrationSuccess) {
-          AppSnackbar.success(state.message);
-          Navigator.pop(context);
+          sl<NavigationService>().pushNamed(
+            AppRoute.verifyOtp,
+            arguments: {'email': emailController.text},
+          );
         }
 
         if (state is AuthError) {

@@ -4,6 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/utils/snackbar_utils.dart';
@@ -30,6 +32,7 @@ class VendorSettingsPage extends HookWidget {
     final bankNameController = useTextEditingController();
     final bankAccountController = useTextEditingController();
     final inviteEmailController = useTextEditingController();
+    final storeImage = useState<String?>(null);
 
     useEffect(() {
       // Fetch initial data
@@ -84,6 +87,98 @@ class VendorSettingsPage extends HookWidget {
             children: [
               _buildSectionTitle(textColor, 'Store Profile'),
               SizedBox(height: 12.h),
+              
+              // Store Logo
+              Center(
+                child: Stack(
+                  children: [
+                    Container(
+                      height: 100.r,
+                      width: 100.r,
+                      decoration: BoxDecoration(
+                        color: isDark ? AppColors.darkSurface : AppColors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.primary.withOpacity(0.2),
+                        ),
+                        image: storeImage.value != null
+                            ? storeImage.value!.startsWith('http')
+                                ? DecorationImage(
+                                    image: NetworkImage(storeImage.value!),
+                                    fit: BoxFit.cover,
+                                  )
+                                : DecorationImage(
+                                    image: FileImage(File(storeImage.value!)),
+                                    fit: BoxFit.cover,
+                                  )
+                            : null,
+                      ),
+                      child: storeImage.value == null
+                          ? Center(
+                              child: FaIcon(
+                                FontAwesomeIcons.store,
+                                size: 40.r,
+                                color: AppColors.primary,
+                              ),
+                            )
+                          : null,
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: GestureDetector(
+                        onTap: () async {
+                          final picker = ImagePicker();
+                          final pickedFile = await picker.pickImage(
+                            source: ImageSource.gallery,
+                          );
+                          if (pickedFile != null) {
+                            storeImage.value = pickedFile.path;
+                          }
+                        },
+                        child: Container(
+                          padding: EdgeInsets.all(8.r),
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            storeImage.value == null
+                                ? Icons.add
+                                : Icons.edit,
+                            size: 16.r,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (storeImage.value != null)
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: GestureDetector(
+                          onTap: () {
+                            storeImage.value = null;
+                          },
+                          child: Container(
+                            padding: EdgeInsets.all(4.r),
+                            decoration: const BoxDecoration(
+                              color: Colors.redAccent,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.close,
+                              size: 12.r,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 16.h),
+              
               CustomTextField(
                 label: 'Business Name',
                 hintText: 'Enter business name',
@@ -307,7 +402,6 @@ class VendorSettingsPage extends HookWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Summary Card
                         Container(
                           width: double.maxFinite,
                           padding: EdgeInsets.all(16.r),
@@ -616,12 +710,23 @@ class VendorSettingsPage extends HookWidget {
                         ? Center(
                             child: Padding(
                               padding: EdgeInsets.all(32.r),
-                              child: Text(
-                                'No payout',
-                                style: Inter.w5.copyWith(
-                                  fontSize: 16.spMin,
-                                  color: Colors.grey,
-                                ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    FontAwesomeIcons.receipt,
+                                    size: 48.spMin,
+                                    color: Colors.grey[400],
+                                  ),
+                                  SizedBox(height: 16.h),
+                                  Text(
+                                    'No payout',
+                                    style: Inter.w5.copyWith(
+                                      fontSize: 16.spMin,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           )

@@ -167,14 +167,19 @@ class ProfilePage extends HookWidget {
 
           _buildSectionTitle(textColor, 'Settings'),
           SizedBox(height: 12.h),
-          _buildTile(
-            context,
-            icon: FontAwesomeIcons.receipt,
-            title: 'My Orders',
-            onTap: () {
-              sl<NavigationService>().pushNamed(AppRoute.orders);
-            },
-          ),
+          if (profile.accountType != 'PLATFORM_ADMIN')
+            _buildTile(
+              context,
+              icon: FontAwesomeIcons.receipt,
+              title: 'My Orders',
+              onTap: () {
+                if (profile.accountType == 'VENDOR_ADMIN' || profile.accountType == 'VENDOR_STAFF') {
+                  sl<NavigationService>().pushNamed(AppRoute.vendorOrders);
+                } else {
+                  sl<NavigationService>().pushNamed(AppRoute.orders);
+                }
+              },
+            ),
           _buildTile(
             context,
             icon: FontAwesomeIcons.moon,
@@ -191,9 +196,9 @@ class ProfilePage extends HookWidget {
                   : WidgetStateProperty.all<Color>(AppColors.white),
               value: isDark,
               onChanged: (value) {
-                sl<AppGlobals>().themeMode.value = value
-                    ? ThemeMode.dark
-                    : ThemeMode.light;
+                sl<AppGlobals>().setThemeMode(
+                  value ? ThemeMode.dark : ThemeMode.light,
+                );
               },
               activeColor: AppColors.primary,
             ),

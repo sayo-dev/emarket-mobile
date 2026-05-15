@@ -77,14 +77,14 @@ class LoginPage extends HookWidget {
                 isPassword: true,
                 controller: passwordController,
               ),
-              SizedBox(height: 12.h),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  'Forgot Password?',
-                  style: Inter.w5.copyWith(fontSize: 14.spMin, color: AppColors.primary),
-                ),
-              ),
+              // SizedBox(height: 12.h),
+              // Align(
+              //   alignment: Alignment.centerRight,
+              //   child: Text(
+              //     'Forgot Password?',
+              //     style: Inter.w5.copyWith(fontSize: 14.spMin, color: AppColors.primary),
+              //   ),
+              // ),
               SizedBox(height: 40.h),
               CustomButton(
                 text: 'Sign In',

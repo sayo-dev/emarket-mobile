@@ -22,4 +22,8 @@ class OrderDataSource {
   Future<void> markOrderAsPaid(int orderId) async {
     await _apiClient.post('${ApiEndpoints.orders}/$orderId/pay');
   }
+
+  Future<void> createReview(int orderItemId, Map<String, dynamic> request) async {
+    await _apiClient.post('/reviews/order-item/$orderItemId', data: request);
+  }
 }

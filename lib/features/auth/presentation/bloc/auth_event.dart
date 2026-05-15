@@ -37,3 +37,22 @@ class AuthRegisterVendorRequested extends AuthEvent {
 class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }
+
+class AuthVerifyOtpRequested extends AuthEvent {
+  final String email;
+  final String otp;
+
+  const AuthVerifyOtpRequested(this.email, this.otp);
+
+  @override
+  List<Object?> get props => [email, otp];
+}
+
+class AuthResendOtpRequested extends AuthEvent {
+  final String email;
+
+  const AuthResendOtpRequested(this.email);
+
+  @override
+  List<Object?> get props => [email];
+}

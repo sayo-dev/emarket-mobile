@@ -19,6 +19,9 @@ class VendorPage extends HookWidget {
 
     final textColor = isDark ? AppColors.white : AppColors.accent;
 
+    final accountType = sl<AppGlobals>().accountType.value;
+    final isStaff = accountType == 'VENDOR_STAFF';
+
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -51,15 +54,16 @@ class VendorPage extends HookWidget {
             },
             textColor,
           ),
-          _buildDashboardCard(
-            context,
-            'Earnings',
-            FontAwesomeIcons.moneyBillTrendUp,
-            () {
-              sl<NavigationService>().pushNamed(AppRoute.vendorSettings);
-            },
-            textColor,
-          ),
+          if (!isStaff)
+            _buildDashboardCard(
+              context,
+              'Earnings',
+              FontAwesomeIcons.moneyBillTrendUp,
+              () {
+                sl<NavigationService>().pushNamed(AppRoute.vendorSettings);
+              },
+              textColor,
+            ),
           _buildDashboardCard(
             context,
             'Orders',
@@ -69,24 +73,26 @@ class VendorPage extends HookWidget {
             },
             textColor,
           ),
-          _buildDashboardCard(
-            context,
-            'Payouts',
-            FontAwesomeIcons.creditCard,
-            () {
-              sl<NavigationService>().pushNamed(AppRoute.vendorSettings);
-            },
-            textColor,
-          ),
-          _buildDashboardCard(
-            context,
-            'Settings',
-            FontAwesomeIcons.gears,
-            () {
-              sl<NavigationService>().pushNamed(AppRoute.vendorSettings);
-            },
-            textColor,
-          ),
+          if (!isStaff)
+            _buildDashboardCard(
+              context,
+              'Payouts',
+              FontAwesomeIcons.creditCard,
+              () {
+                sl<NavigationService>().pushNamed(AppRoute.vendorSettings);
+              },
+              textColor,
+            ),
+          if (!isStaff)
+            _buildDashboardCard(
+              context,
+              'Settings',
+              FontAwesomeIcons.gears,
+              () {
+                sl<NavigationService>().pushNamed(AppRoute.vendorSettings);
+              },
+              textColor,
+            ),
         ],
       ),
     );

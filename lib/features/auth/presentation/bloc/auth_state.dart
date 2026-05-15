@@ -36,3 +36,19 @@ final class AuthRegistrationSuccess extends AuthState {
   @override
   List<Object?> get props => [message];
 }
+
+final class AuthOtpVerificationSuccess extends AuthState {
+  final String message;
+  const AuthOtpVerificationSuccess(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}
+
+final class AuthOtpResendSuccess extends AuthState {
+  final String message;
+  const AuthOtpResendSuccess(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}

@@ -10,6 +10,7 @@ class CustomButton extends StatelessWidget {
   final Color? backgroundColor;
   final Color? textColor;
   final BorderSide? border;
+  final double? fontSize;
 
   const CustomButton({
     super.key,
@@ -20,6 +21,7 @@ class CustomButton extends StatelessWidget {
     this.backgroundColor,
     this.textColor,
     this.border,
+    this.fontSize,
   });
 
   @override
@@ -28,6 +30,7 @@ class CustomButton extends StatelessWidget {
       width: width ?? double.infinity,
       height: height ?? 56.h,
       child: ElevatedButton(
+        clipBehavior: Clip.none,
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor ?? AppColors.primary,
@@ -40,7 +43,7 @@ class CustomButton extends StatelessWidget {
         child: Text(
           text,
           style: Inter.w6.copyWith(
-            fontSize: 16.spMin,
+            fontSize: fontSize ?? 16.spMin,
             color: textColor ?? AppColors.white,
           ),
         ),

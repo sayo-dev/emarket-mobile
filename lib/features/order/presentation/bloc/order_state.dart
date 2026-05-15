@@ -28,3 +28,7 @@ class OrderError extends OrderState {
   @override
   List<Object> get props => [message];
 }
+
+class OrderReviewSuccess extends OrderState {
+  const OrderReviewSuccess();
+}

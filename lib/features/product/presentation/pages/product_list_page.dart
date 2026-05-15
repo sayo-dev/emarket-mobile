@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:emarket/core/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -23,6 +24,9 @@ class ProductListPage extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final searchController = useTextEditingController();
+    final currentPage = useState<int>(1);
+    final scrollController = useScrollController();
+    final debouncer = useRef<Timer?>(null);
     final themeMode = useValueListenable(sl<AppGlobals>().themeMode);
     final isDark = themeMode == ThemeMode.dark;
 
@@ -32,8 +36,23 @@ class ProductListPage extends HookWidget {
     useEffect(() {
       context.read<ProductBloc>().add(const ProductListRequested());
       context.read<ProfileBloc>().add(ProfileRequested());
-      return null;
-    }, []);
+
+      void onScroll() {
+        if (scrollController.position.pixels ==
+            scrollController.position.maxScrollExtent) {
+          currentPage.value++;
+          context.read<ProductBloc>().add(
+            ProductListRequested(
+              page: currentPage.value,
+              name: searchController.text,
+            ),
+          );
+        }
+      }
+
+      scrollController.addListener(onScroll);
+      return () => scrollController.removeListener(onScroll);
+    }, [scrollController]);
 
     return Scaffold(
       appBar: AppBar(
@@ -114,6 +133,13 @@ class ProductListPage extends HookWidget {
               child: TextField(
                 controller: searchController,
                 style: Inter.w4.copyWith(fontSize: 14.spMin, color: textColor),
+                onChanged: (value) {
+                  debouncer.value?.cancel();
+                  debouncer.value = Timer(const Duration(milliseconds: 500), () {
+                    currentPage.value = 1;
+                    context.read<ProductBloc>().add(ProductListRequested(name: value));
+                  });
+                },
                 decoration: InputDecoration(
                   hintText: 'Search products...',
                   hintStyle: Inter.w4.copyWith(
@@ -193,6 +219,7 @@ class ProductListPage extends HookWidget {
                         return _buildEmptyState(textColor);
                       }
                       return GridView.builder(
+                        controller: scrollController,
                         padding: EdgeInsets.only(
                           left: 16.w,
                           right: 16.w,
@@ -271,7 +298,10 @@ class ProductListPage extends HookWidget {
                   ),
                   accountName: Text(
                     state.profile.name,
-                    style: Inter.w7.copyWith(fontSize: 16.spMin, color: textColor),
+                    style: Inter.w7.copyWith(
+                      fontSize: 16.spMin,
+                      color: textColor,
+                    ),
                   ),
                   accountEmail: Text(
                     state.profile.email,

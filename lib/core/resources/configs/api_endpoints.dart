@@ -22,4 +22,10 @@ class ApiEndpoints {
   static const String vendorRevenueReport = '/api/v1/vendor/revenue-report';
   static const String vendorProfile = '/api/v1/vendor/profile';
   static const String vendorInvite = '/api/v1/vendor/invite';
+
+  static const String adminApproveVendor = '/api/v1/admin/vendors/approve';
+  static const String adminSuspendVendor = '/api/v1/admin/vendors/suspend';
+  static const String adminAllVendors = '/api/v1/admin/vendors/all';
+  static const String adminOverdueOrders = '/api/v1/admin/orders/overdue';
+  static const String adminCategories = '/api/v1/admin/categories';
 }

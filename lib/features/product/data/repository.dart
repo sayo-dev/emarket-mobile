@@ -10,9 +10,9 @@ class ProductRepository {
 
   ProductRepository(this._dataSource);
 
-  Future<Either<String, List<ProductResponse>>> getProducts({int page = 1, int size = 10, String? vendorId}) async {
+  Future<Either<String, List<ProductResponse>>> getProducts({int page = 1, int size = 10, String? vendorId, String? name}) async {
     try {
-      final response = await _dataSource.getProducts(page: page, size: size, vendorId: vendorId);
+      final response = await _dataSource.getProducts(page: page, size: size, vendorId: vendorId, name: name);
       return Right(response);
     } catch (e) {
       return Left(ApiExceptions.getErrorMessage(e));

@@ -13,10 +13,14 @@ class ProductDataSource {
     int page = 1,
     int size = 10,
     String? vendorId,
+    String? name,
   }) async {
     final Map<String, dynamic> params = {'page': page, 'size': size};
     if (vendorId != null) {
       params['vendorId'] = vendorId;
+    }
+    if (name != null) {
+      params['name'] = name;
     }
 
     final response = await _client.get(

@@ -48,4 +48,23 @@ class AuthRepository {
       return Left(ApiExceptions.getErrorMessage(e));
     }
   }
+
+  Future<Either<String, void>> verifyOtp(String email, String otp) async {
+    try {
+      await _dataSource.verifyOtp(email, otp);
+      return const Right(null);
+    } catch (e) {
+      return Left(ApiExceptions.getErrorMessage(e));
+    }
+  }
+
+  Future<Either<String, void>> resendOtp(String email) async {
+    try {
+      await _dataSource.resendOtp(email);
+      return const Right(null);
+    } catch (e) {
+      return Left(ApiExceptions.getErrorMessage(e));
+    }
+  }
 }
+

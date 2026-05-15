@@ -36,4 +36,13 @@ class OrderRepository {
       return Left(ApiExceptions.getErrorMessage(e));
     }
   }
+
+  Future<Either<String, void>> createReview(int orderItemId, Map<String, dynamic> request) async {
+    try {
+      await _dataSource.createReview(orderItemId, request);
+      return const Right(null);
+    } catch (e) {
+      return Left(ApiExceptions.getErrorMessage(e));
+    }
+  }
 }

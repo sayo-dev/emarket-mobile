@@ -17,6 +17,9 @@ import 'package:local_auth/local_auth.dart' as _i152;
 import 'package:screenshot/screenshot.dart' as _i592;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
+import '../../features/admin/data/datasource.dart' as _i568;
+import '../../features/admin/data/repository.dart' as _i549;
+import '../../features/admin/presentation/bloc/admin_bloc.dart' as _i55;
 import '../../features/auth/data/datasource.dart' as _i135;
 import '../../features/auth/data/repository.dart' as _i121;
 import '../../features/auth/presentation/bloc/auth_bloc.dart' as _i797;
@@ -91,6 +94,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i720.AppGlobals>(),
       ),
     );
+    gh.lazySingleton<_i568.AdminDataSource>(
+      () => _i568.AdminDataSource(gh<_i557.ApiClient>()),
+    );
     gh.lazySingleton<_i135.AuthDataSource>(
       () => _i135.AuthDataSource(gh<_i557.ApiClient>()),
     );
@@ -133,6 +139,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i206.VendorSettingsBloc>(
       () => _i206.VendorSettingsBloc(gh<_i70.VendorRepository>()),
     );
+    gh.lazySingleton<_i549.AdminRepository>(
+      () => _i549.AdminRepository(gh<_i568.AdminDataSource>()),
+    );
     gh.lazySingleton<_i596.CartRepository>(
       () => _i596.CartRepository(gh<_i797.CartDataSource>()),
     );
@@ -150,6 +159,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i797.AuthBloc>(
       () => _i797.AuthBloc(gh<_i121.AuthRepository>()),
+    );
+    gh.factory<_i55.AdminBloc>(
+      () => _i55.AdminBloc(gh<_i549.AdminRepository>()),
     );
     gh.factory<_i517.CartBloc>(
       () => _i517.CartBloc(gh<_i596.CartRepository>()),

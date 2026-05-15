@@ -1,4 +1,4 @@
-package com.example.emarket
+package com.emarket.e_market_mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

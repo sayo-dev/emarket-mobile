@@ -24,6 +24,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthRegisterCustomerRequested>(_onRegisterCustomerRequested);
     on<AuthRegisterVendorRequested>(_onRegisterVendorRequested);
     on<AuthLogoutRequested>(_onLogoutRequested);
+    on<AuthVerifyOtpRequested>(_onVerifyOtpRequested);
+    on<AuthResendOtpRequested>(_onResendOtpRequested);
   }
 
   Future<void> _onLoginRequested(
@@ -56,7 +58,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     result.fold(
       (error) => emit(AuthError(error)),
       (_) => emit(
-        const AuthRegistrationSuccess('Registration successful! Please login.'),
+        const AuthRegistrationSuccess('Registration successful! Please verify OTP.'),
       ),
     );
   }
@@ -70,7 +72,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     result.fold(
       (error) => emit(AuthError(error)),
       (_) => emit(
-        const AuthRegistrationSuccess('Registration successful! Please login.'),
+        const AuthRegistrationSuccess('Registration successful! Please verify OTP.'),
       ),
     );
   }
@@ -81,5 +83,29 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(AuthLoading());
     emit(AuthUnauthenticated());
+  }
+
+  Future<void> _onVerifyOtpRequested(
+    AuthVerifyOtpRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final result = await _repository.verifyOtp(event.email, event.otp);
+    result.fold(
+      (error) => emit(AuthError(error)),
+      (_) => emit(const AuthOtpVerificationSuccess('OTP verified successfully! Please login.')),
+    );
+  }
+
+  Future<void> _onResendOtpRequested(
+    AuthResendOtpRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final result = await _repository.resendOtp(event.email);
+    result.fold(
+      (error) => emit(AuthError(error)),
+      (_) => emit(const AuthOtpResendSuccess('OTP resent successfully!')),
+    );
   }
 }

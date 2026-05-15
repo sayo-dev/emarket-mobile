@@ -33,4 +33,19 @@ class AuthDataSource {
       data: request.toJson(),
     );
   }
+
+  Future<void> verifyOtp(String email, String otp) async {
+    await _client.post(
+      ApiEndpoints.verifyOtp,
+      data: {'email': email, 'otp': otp},
+    );
+  }
+
+  Future<void> resendOtp(String email) async {
+    await _client.post(
+      ApiEndpoints.resendOtp,
+      data: {'email': email},
+    );
+  }
+
 }

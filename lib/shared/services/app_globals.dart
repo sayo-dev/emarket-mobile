@@ -43,6 +43,11 @@ class AppGlobals {
       }
     }
     accountType.value = _storage.readString('accountType');
+    
+    final themeStr = _storage.readString('themeMode');
+    if (themeStr != null) {
+      themeMode.value = themeStr == 'dark' ? ThemeMode.dark : ThemeMode.light;
+    }
   }
 
   Future<void> setToken({String? accessToken, String? refreshToken}) async {
@@ -69,6 +74,11 @@ class AppGlobals {
     } else {
       await _storage.delete('accountType');
     }
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    themeMode.value = mode;
+    await _storage.writeString('themeMode', mode == ThemeMode.dark ? 'dark' : 'light');
   }
 
   Future<void> setUser(UserProfileResponse? user) async {

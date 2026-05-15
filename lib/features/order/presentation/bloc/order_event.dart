@@ -26,3 +26,13 @@ class OrderPayRequested extends OrderEvent {
   @override
   List<Object> get props => [orderId];
 }
+
+class CreateReviewRequested extends OrderEvent {
+  final int orderItemId;
+  final Map<String, dynamic> request;
+
+  const CreateReviewRequested(this.orderItemId, this.request);
+
+  @override
+  List<Object> get props => [orderItemId, request];
+}

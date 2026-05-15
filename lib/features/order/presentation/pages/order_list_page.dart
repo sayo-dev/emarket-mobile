@@ -58,6 +58,8 @@ class OrderListPage extends HookWidget {
           listener: (context, state) {
             if (state is OrderError) {
               AppSnackbar.error(state.message);
+            } else if (state is OrderReviewSuccess) {
+              AppSnackbar.success('Review submitted successfully');
             }
           },
           builder: (context, state) {
@@ -210,6 +212,33 @@ class OrderListPage extends HookWidget {
               color: textColor.withOpacity(0.6),
             ),
           ),
+          if (order.items.isNotEmpty) ...[
+            SizedBox(height: 12.h),
+            ...order.items.map((item) {
+              return Padding(
+                padding: EdgeInsets.only(bottom: 8.h),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.productName,
+                        style: Inter.w5.copyWith(fontSize: 14.spMin, color: textColor),
+                      ),
+                    ),
+                    if (order.status == 'DELIVERED')
+                      CustomButton(
+                        text: 'Review',
+                        onPressed: () => _showReviewDialog(context, item.id),
+                        width: 80.w,
+                        height: 28.h,
+                        fontSize: 12.spMin,
+                      ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ],
           SizedBox(height: 16.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -231,6 +260,79 @@ class OrderListPage extends HookWidget {
                   height: 32.h,
                 ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showReviewDialog(BuildContext context, int orderItemId) {
+    final commentController = TextEditingController();
+    final rating = ValueNotifier<int>(5);
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Leave a Review'),
+        backgroundColor: AppColors.white,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Rating:'),
+                ValueListenableBuilder<int>(
+                  valueListenable: rating,
+                  builder: (context, val, child) {
+                    return DropdownButton<int>(
+                      value: val,
+                      items: [1, 2, 3, 4, 5].map((e) {
+                        return DropdownMenuItem<int>(
+                          value: e,
+                          child: Text('$e Stars'),
+                        );
+                      }).toList(),
+                      onChanged: (newVal) {
+                        if (newVal != null) rating.value = newVal;
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
+            SizedBox(height: 16.h),
+            TextField(
+              controller: commentController,
+              decoration: const InputDecoration(
+                labelText: 'Comment',
+                hintText: 'Enter your comment',
+              ),
+              maxLines: 3,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              if (commentController.text.isEmpty) {
+                AppSnackbar.error('Comment is required');
+                return;
+              }
+              final request = {
+                'rating': rating.value,
+                'comment': commentController.text,
+              };
+              context.read<OrderBloc>().add(
+                    CreateReviewRequested(orderItemId, request),
+                  );
+              Navigator.pop(context);
+            },
+            child: const Text('Submit'),
           ),
         ],
       ),

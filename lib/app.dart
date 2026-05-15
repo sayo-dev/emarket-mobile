@@ -1,3 +1,4 @@
+import 'package:emarket/features/admin/presentation/bloc/admin_bloc.dart';
 import 'package:emarket/features/vendor/presentation/bloc/vendor_settings_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,6 +15,7 @@ import 'features/order/presentation/bloc/order_bloc.dart';
 import 'features/profile/presentation/bloc/profile_bloc.dart';
 import 'features/product/presentation/bloc/category_bloc.dart';
 import 'features/vendor/presentation/bloc/add_product_bloc.dart';
+import 'features/admin/presentation/bloc/admin_bloc.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -38,6 +40,7 @@ class App extends StatelessWidget {
           BlocProvider(create: (context) => sl<CategoryBloc>()),
           BlocProvider(create: (context) => sl<AddProductBloc>()),
           BlocProvider(create: (context) => sl<VendorSettingsBloc>()),
+          BlocProvider(create: (context) => sl<AdminBloc>()),
         ],
         child: ValueListenableBuilder<ThemeMode>(
           valueListenable: sl<AppGlobals>().themeMode,
